@@ -7,7 +7,12 @@ import type {
 
 // Unreachable in practice: callers guard with `if (!changesView) return null` before calling this
 // hook, so changesView is always non-null here. React Hooks rules prevent a conditional call.
-const DEFAULT_EXPANDED: ExpandedSections = { unstaged: true, staged: true, pullRequests: true };
+const DEFAULT_EXPANDED: ExpandedSections = {
+  unstaged: true,
+  staged: true,
+  commits: false,
+  pullRequests: true,
+};
 
 // Matches the SectionHeader height: outer py-2 (8+8px) + button p-2 (8+8px) + size-4 icon (16px) = 48px
 export const SECTION_HEADER_HEIGHT = '40px';
@@ -24,6 +29,7 @@ type usePanelLayoutReturn = {
   };
   unstagedRef: ReturnType<typeof usePanelRef>;
   stagedRef: ReturnType<typeof usePanelRef>;
+  commitsRef: ReturnType<typeof usePanelRef>;
   prRef: ReturnType<typeof usePanelRef>;
   spacerRef: ReturnType<typeof usePanelRef>;
 };
@@ -31,6 +37,7 @@ type usePanelLayoutReturn = {
 export function usePanelLayout(changesView: ChangesViewStore | null): usePanelLayoutReturn {
   const unstagedRef = usePanelRef();
   const stagedRef = usePanelRef();
+  const commitsRef = usePanelRef();
   const prRef = usePanelRef();
   const spacerRef = usePanelRef();
 
@@ -52,6 +59,7 @@ export function usePanelLayout(changesView: ChangesViewStore | null): usePanelLa
     const sections = [
       { key: 'unstaged' as const, ref: unstagedRef },
       { key: 'staged' as const, ref: stagedRef },
+      { key: 'commits' as const, ref: commitsRef },
       { key: 'pullRequests' as const, ref: prRef },
     ];
 
@@ -67,7 +75,7 @@ export function usePanelLayout(changesView: ChangesViewStore | null): usePanelLa
         ref.current?.collapse();
       }
     });
-  }, [expanded, unstagedRef, stagedRef, prRef, spacerRef]);
+  }, [commitsRef, expanded, prRef, spacerRef, stagedRef, unstagedRef]);
 
   return {
     expanded,
@@ -77,6 +85,7 @@ export function usePanelLayout(changesView: ChangesViewStore | null): usePanelLa
     pointerHandlers,
     unstagedRef,
     stagedRef,
+    commitsRef,
     prRef,
     spacerRef,
   };

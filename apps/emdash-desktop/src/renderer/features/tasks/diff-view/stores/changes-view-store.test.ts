@@ -64,6 +64,7 @@ describe('ChangesViewStore expanded sections', () => {
     expect(store.expandedSections).toEqual({
       unstaged: true,
       staged: false,
+      commits: false,
       pullRequests: false,
     });
   });
@@ -79,6 +80,7 @@ describe('ChangesViewStore expanded sections', () => {
     expect(store.expandedSections).toEqual({
       unstaged: false,
       staged: false,
+      commits: false,
       pullRequests: true,
     });
   });
@@ -92,6 +94,7 @@ describe('ChangesViewStore expanded sections', () => {
     expect(store.expandedSections).toEqual({
       unstaged: false,
       staged: true,
+      commits: false,
       pullRequests: false,
     });
   });
@@ -109,6 +112,7 @@ describe('ChangesViewStore expanded sections', () => {
     expect(store.expandedSections).toEqual({
       unstaged: true,
       staged: true,
+      commits: false,
       pullRequests: false,
     });
   });

@@ -2,6 +2,7 @@ import { observer } from 'mobx-react-lite';
 import { useWorkspace, useWorkspaceViewModel } from '@renderer/features/tasks/task-view-context';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@renderer/lib/ui/resizable';
 import { cn } from '@renderer/utils/utils';
+import { BranchCommitsSection } from './branch-commits-section';
 import { GitStatusSection } from './git-status-section';
 import { SECTION_HEADER_HEIGHT, usePanelLayout } from './hooks/use-panel-layout';
 import { PullRequestsSection } from './pr-section';
@@ -21,6 +22,7 @@ export const ChangesPanel = observer(function ChangesPanel() {
     pointerHandlers,
     unstagedRef,
     stagedRef,
+    commitsRef,
     prRef,
     spacerRef,
   } = usePanelLayout(changesView ?? null);
@@ -61,7 +63,26 @@ export const ChangesPanel = observer(function ChangesPanel() {
           <StagedSection />
         </ResizablePanel>
         <ResizableHandle
-          disabled={!expanded.staged || !expanded.pullRequests}
+          disabled={!expanded.staged || !expanded.commits}
+          {...pointerHandlers}
+        />
+        <ResizablePanel
+          id="changes-commits"
+          panelRef={commitsRef}
+          collapsible
+          collapsedSize={SECTION_HEADER_HEIGHT}
+          minSize="150px"
+          maxSize="100%"
+          defaultSize="25%"
+          className={cn('flex flex-col overflow-hidden', panelTransitionClass)}
+        >
+          <BranchCommitsSection
+            onToggleCollapsed={() => toggleExpanded('commits')}
+            collapsed={!expanded.commits}
+          />
+        </ResizablePanel>
+        <ResizableHandle
+          disabled={!expanded.commits || !expanded.pullRequests}
           {...pointerHandlers}
         />
         <ResizablePanel

@@ -7,13 +7,19 @@ export type SelectionState = 'all' | 'none' | 'partial';
 export interface ExpandedSections {
   unstaged: boolean;
   staged: boolean;
+  commits: boolean;
   pullRequests: boolean;
 }
 
 export class ChangesViewStore {
   unstagedSelection = observable.set<string>();
   stagedSelection = observable.set<string>();
-  expandedSections: ExpandedSections = { unstaged: true, staged: true, pullRequests: true };
+  expandedSections: ExpandedSections = {
+    unstaged: true,
+    staged: true,
+    commits: false,
+    pullRequests: true,
+  };
 
   private _disposeReactions: Array<() => void> = [];
   private _suppressAutoExpand = new Set<keyof ExpandedSections>();
@@ -63,6 +69,7 @@ export class ChangesViewStore {
             this.expandedSections = {
               unstaged: hasUnstaged || (!hasStaged && !hasUnstaged && !hasPullRequests),
               staged: hasStaged,
+              commits: false,
               pullRequests: hasPullRequests,
             };
           });
@@ -202,7 +209,14 @@ export class ChangesViewStore {
   }
 
   expandForActiveFileType(group: 'disk' | 'staged' | 'git' | 'pr'): void {
-    const section = group === 'disk' ? 'unstaged' : group === 'staged' ? 'staged' : 'pullRequests';
+    const section =
+      group === 'disk'
+        ? 'unstaged'
+        : group === 'staged'
+          ? 'staged'
+          : group === 'git'
+            ? 'commits'
+            : 'pullRequests';
     if (!this.expandedSections[section]) {
       runInAction(() => {
         this.expandedSections = { ...this.expandedSections, [section]: true };
