@@ -1,4 +1,5 @@
 import { observer } from 'mobx-react-lite';
+import { IssuesView } from '@renderer/features/projects/components/issues-view/issues-view';
 import { PullRequestView } from '@renderer/features/projects/components/pr-view/pr-view';
 import { SettingsPanel } from '@renderer/features/projects/components/settings-view/settings-panel';
 import { TaskList } from '@renderer/features/projects/components/task-view/task-list';
@@ -9,6 +10,7 @@ import { cn } from '@renderer/utils/utils';
 
 const projectViewItems: Array<{ id: ProjectView; label: string }> = [
   { id: 'tasks', label: 'Tasks' },
+  { id: 'issues', label: 'Issues' },
   { id: 'pull-request', label: 'Pull Requests' },
   { id: 'settings', label: 'Settings' },
 ];
@@ -68,6 +70,7 @@ export const ActiveProject = observer(function ActiveProject() {
           <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto">
             <div className="mx-auto flex h-full min-h-0 w-full max-w-4xl flex-col px-1 py-10">
               {activeView === 'tasks' && <TaskList />}
+              {activeView === 'issues' && <IssuesView />}
               {activeView === 'pull-request' && <PullRequestView />}
               {activeView === 'settings' && <SettingsPanel />}
             </div>

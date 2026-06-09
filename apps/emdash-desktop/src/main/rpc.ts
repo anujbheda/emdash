@@ -19,6 +19,7 @@ import { linearController } from './core/linear/controller';
 import { mcpController } from './core/mcp/controller';
 import { mondayController } from './core/monday/controller';
 import { plainController } from './core/plain/controller';
+import { projectIssuesController } from './core/project-issues/controller';
 import { projectController } from './core/projects/controller';
 import { promptLibraryController } from './core/prompt-library/controller';
 import { ptyController } from './core/pty/controller';
@@ -66,6 +67,7 @@ export const rpcRouter = createRPCRouter({
   skills: skillsController,
   ssh: sshController,
   projects: projectController,
+  projectIssues: projectIssuesController,
   tasks: taskController,
   conversations: conversationController,
   terminals: terminalsController,
