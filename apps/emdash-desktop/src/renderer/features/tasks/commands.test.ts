@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   getTaskView: vi.fn(),
   navigate: vi.fn(),
   openExternal: vi.fn(),
+  orderedProjectIds: vi.fn(),
   reload: vi.fn(),
   showModal: vi.fn(),
   visibleTaskIdsForProject: vi.fn(),
@@ -57,6 +58,7 @@ vi.mock('@renderer/lib/stores/app-state', () => ({
     },
   },
   sidebarStore: {
+    orderedProjectIds: mocks.orderedProjectIds,
     visibleTaskIdsForProject: mocks.visibleTaskIdsForProject,
   },
 }));
@@ -112,6 +114,7 @@ describe('createTaskCommandProvider', () => {
         setTabActiveIndex: vi.fn(),
       },
     });
+    mocks.orderedProjectIds.mockReturnValue(['project-1']);
     mocks.visibleTaskIdsForProject.mockReturnValue(['task-1', 'task-2']);
     mocks.getTaskGitStore.mockReturnValue(undefined);
     mocks.getRegisteredTaskData.mockReturnValue({
@@ -200,5 +203,78 @@ describe('createTaskCommandProvider', () => {
     expect(mocks.reload).toHaveBeenCalledWith();
     expect(mocks.focusUrl).toHaveBeenCalledWith();
     expect(mocks.openExternal).toHaveBeenCalledWith('https://example.com/');
+  });
+
+  it('navigates to the next worktree in the same project', () => {
+    const provider = createTaskCommandProvider('project-1', 'task-1');
+
+    const command = provider.getCommands().find((candidate) => candidate.id === 'task.nextTask');
+
+    expect(command?.shortcutKey).toBe('nextTask');
+    expect(command?.enabled).toBe(true);
+
+    command?.execute();
+
+    expect(mocks.navigate).toHaveBeenCalledWith('task', {
+      projectId: 'project-1',
+      taskId: 'task-2',
+    });
+  });
+
+  it('navigates from the last worktree in a project to the first worktree in the next project', () => {
+    mocks.orderedProjectIds.mockReturnValue(['project-1', 'project-2']);
+    mocks.visibleTaskIdsForProject.mockImplementation((projectId: string) =>
+      projectId === 'project-1' ? ['task-1', 'task-2'] : ['task-3']
+    );
+    const provider = createTaskCommandProvider('project-1', 'task-2');
+
+    const command = provider.getCommands().find((candidate) => candidate.id === 'task.nextTask');
+
+    expect(command?.shortcutKey).toBe('nextTask');
+    expect(command?.enabled).toBe(true);
+
+    command?.execute();
+
+    expect(mocks.navigate).toHaveBeenCalledWith('task', {
+      projectId: 'project-2',
+      taskId: 'task-3',
+    });
+  });
+
+  it('navigates from the first worktree in a project to the last worktree in the previous project', () => {
+    mocks.orderedProjectIds.mockReturnValue(['project-1', 'project-2']);
+    mocks.visibleTaskIdsForProject.mockImplementation((projectId: string) =>
+      projectId === 'project-1' ? ['task-1', 'task-2'] : ['task-3']
+    );
+    const provider = createTaskCommandProvider('project-2', 'task-3');
+
+    const command = provider.getCommands().find((candidate) => candidate.id === 'task.prevTask');
+
+    expect(command?.shortcutKey).toBe('prevTask');
+    expect(command?.enabled).toBe(true);
+
+    command?.execute();
+
+    expect(mocks.navigate).toHaveBeenCalledWith('task', {
+      projectId: 'project-1',
+      taskId: 'task-2',
+    });
+  });
+
+  it('navigates to the next project view when that project has no visible worktrees', () => {
+    mocks.orderedProjectIds.mockReturnValue(['project-1', 'project-2']);
+    mocks.visibleTaskIdsForProject.mockImplementation((projectId: string) =>
+      projectId === 'project-1' ? ['task-1', 'task-2'] : []
+    );
+    const provider = createTaskCommandProvider('project-1', 'task-2');
+
+    const command = provider.getCommands().find((candidate) => candidate.id === 'task.nextTask');
+
+    expect(command?.shortcutKey).toBe('nextTask');
+    expect(command?.enabled).toBe(true);
+
+    command?.execute();
+
+    expect(mocks.navigate).toHaveBeenCalledWith('project', { projectId: 'project-2' });
   });
 });

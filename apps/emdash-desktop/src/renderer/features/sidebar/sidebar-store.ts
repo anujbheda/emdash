@@ -100,6 +100,13 @@ export class SidebarStore implements Snapshottable<SidebarSnapshot> {
     return [...unregistered, ...sorted];
   }
 
+  orderedProjectIds(): string[] {
+    return this.orderedProjects.flatMap((project) => {
+      if (project.state === 'unregistered') return [project.id];
+      return project.data?.id ? [project.data.id] : [];
+    });
+  }
+
   get sidebarRows(): SidebarRow[] {
     const rows: SidebarRow[] = [];
     for (const project of this.orderedProjects) {

@@ -43,8 +43,8 @@ const TAB_INDEX_HOTKEYS = [
  * Registers keyboard shortcuts for tab navigation within any TabNavigationProvider.
  *
  * Shortcuts:
- *   tabNext   (default Mod+Alt+ArrowRight)  — next tab
- *   tabPrev   (default Mod+Alt+ArrowLeft)  — previous tab
+ *   tabNext   (default Mod+})  — next tab
+ *   tabPrev   (default Mod+{)  — previous tab
  *   tabClose  (default Mod+W)      — close active tab
  *   Mod+1–9                        — jump to tab by index (not configurable)
  *

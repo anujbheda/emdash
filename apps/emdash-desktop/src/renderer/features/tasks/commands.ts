@@ -17,6 +17,58 @@ function taskDef(id: TaskCommandId): CommandDef {
   return TASK_COMMAND_DEFS.find((d) => d.id === id)!;
 }
 
+type TaskNavigationTarget =
+  | { view: 'project'; projectId: string }
+  | { view: 'task'; projectId: string; taskId: string };
+
+function projectNavigationTarget(
+  projectId: string,
+  direction: 'next' | 'previous'
+): TaskNavigationTarget | null {
+  const projectIds = sidebarStore.orderedProjectIds();
+  const currentIndex = projectIds.indexOf(projectId);
+  if (currentIndex === -1) return null;
+
+  const targetProjectId = projectIds[currentIndex + (direction === 'next' ? 1 : -1)];
+  if (!targetProjectId) return null;
+
+  const targetTaskIds = sidebarStore.visibleTaskIdsForProject(targetProjectId);
+  const targetTaskId =
+    direction === 'next' ? targetTaskIds[0] : targetTaskIds[targetTaskIds.length - 1];
+
+  if (targetTaskId) {
+    return { view: 'task', projectId: targetProjectId, taskId: targetTaskId };
+  }
+
+  return { view: 'project', projectId: targetProjectId };
+}
+
+function taskNavigationTarget(
+  projectId: string,
+  taskId: string,
+  direction: 'next' | 'previous'
+): TaskNavigationTarget | null {
+  const taskIds = sidebarStore.visibleTaskIdsForProject(projectId);
+  const currentIndex = taskIds.indexOf(taskId);
+  if (currentIndex === -1) return null;
+
+  const targetTaskId = direction === 'next' ? taskIds[currentIndex + 1] : taskIds[currentIndex - 1];
+  if (targetTaskId) return { view: 'task', projectId, taskId: targetTaskId };
+
+  return projectNavigationTarget(projectId, direction);
+}
+
+function navigateToTaskTarget(target: TaskNavigationTarget | null): void {
+  if (!target) return;
+
+  if (target.view === 'task') {
+    appState.navigation.navigate('task', { projectId: target.projectId, taskId: target.taskId });
+    return;
+  }
+
+  appState.navigation.navigate('project', { projectId: target.projectId });
+}
+
 /**
  * Returns a CommandProvider for the task scope.
  *
@@ -37,8 +89,8 @@ export function createTaskCommandProvider(projectId: string, taskId: string): Co
       const tabManager = taskView?.tabManager;
       const hasTabs = (tabManager?.resolvedTabs.length ?? 0) > 0;
 
-      const taskIds = sidebarStore.visibleTaskIdsForProject(projectId);
-      const currentIdx = taskIds.indexOf(taskId);
+      const nextTaskTarget = taskNavigationTarget(projectId, taskId, 'next');
+      const prevTaskTarget = taskNavigationTarget(projectId, taskId, 'previous');
 
       const git = getTaskGitStore(projectId, taskId);
       const taskData = getRegisteredTaskData(projectId, taskId);
@@ -335,24 +387,24 @@ export function createTaskCommandProvider(projectId: string, taskId: string): Co
           id: nextTaskDef.id,
           label: nextTaskDef.label,
           description: nextTaskDef.description,
+          shortcutKey: nextTaskDef.shortcutKey,
           group: nextTaskDef.group,
-          enabled: currentIdx !== -1 && currentIdx < taskIds.length - 1,
+          enabled: nextTaskTarget != null,
           hideFromPalette: true,
           execute() {
-            const nextId = taskIds[currentIdx + 1];
-            if (nextId) appState.navigation.navigate('task', { projectId, taskId: nextId });
+            navigateToTaskTarget(nextTaskTarget);
           },
         },
         {
           id: prevTaskDef.id,
           label: prevTaskDef.label,
           description: prevTaskDef.description,
+          shortcutKey: prevTaskDef.shortcutKey,
           group: prevTaskDef.group,
-          enabled: currentIdx > 0,
+          enabled: prevTaskTarget != null,
           hideFromPalette: true,
           execute() {
-            const prevId = taskIds[currentIdx - 1];
-            if (prevId) appState.navigation.navigate('task', { projectId, taskId: prevId });
+            navigateToTaskTarget(prevTaskTarget);
           },
         },
       ];

@@ -106,18 +106,30 @@ export const APP_SHORTCUTS = defineShortcuts({
     category: 'Task View',
   },
   tabNext: {
-    defaultHotkey: 'Mod+Alt+ArrowRight',
+    defaultHotkey: 'Mod+}',
     label: 'Next Tab',
     description: 'Switch to the next tab',
     category: 'Tab Navigation',
     conflictBehavior: 'allow',
   },
   tabPrev: {
-    defaultHotkey: 'Mod+Alt+ArrowLeft',
+    defaultHotkey: 'Mod+{',
     label: 'Previous Tab',
     description: 'Switch to the previous tab',
     category: 'Tab Navigation',
     conflictBehavior: 'allow',
+  },
+  nextTask: {
+    defaultHotkey: 'Mod+Shift+}',
+    label: 'Next Worktree',
+    description: 'Switch to the next worktree, or the next project at a project boundary',
+    category: 'Task View',
+  },
+  prevTask: {
+    defaultHotkey: 'Mod+Shift+{',
+    label: 'Previous Worktree',
+    description: 'Switch to the previous worktree, or the previous project at a project boundary',
+    category: 'Task View',
   },
   tabClose: {
     defaultHotkey: 'Mod+W',
